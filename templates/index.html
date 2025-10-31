@@ -1,11 +1,46 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Password Analizer</title>
+  <meta charset="utf-8">
+  <title>Analizador de Contraseñas</title>
+  <link rel="stylesheet" href="/static/style.css"
 </head>
+<header>
+    <img src="/logo.png" alt="Logo de 'Byte Code'">
+    <h1>Byte Code - Analizador de Contraseñas</h1>
+</header>
 <body>
-    
+  <div class="card">
+    <h2> Analizador de Contraseñas</h2>
+
+    <form method="POST" autocomplete="off">
+      <input type="password" name="password" placeholder="Escribe tu contraseña" required>
+      <button type="submit">Analizar</button>
+    </form>
+
+    {% if mensaje_exposicion %}
+      <div class="resultado">
+        <strong>Resultado:</strong> {{ mensaje_exposicion }}
+        {% if mostrar_masked %}
+          <div style="margin-top:8px;color:#7b1fa2;">(contraseña analizada: {{ masked }})</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if criterios %}
+      <div style="margin-top:12px;">
+        <strong>Criterios analizados:</strong>
+        <ul>
+          {% for k, v in criterios.items() %}
+            <li>{% if v %}Cumple:{% else %}No cumple:{% endif %} {{ k }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <p style="margin-top:12px; font-size:12px; color:#475569;">
+      Nota: Esta herramienta NO guarda tu contraseña. Solo la compara en memoria con una base de datos de contraseñas débiles.
+    </p>
+  </div>
 </body>
 </html>
