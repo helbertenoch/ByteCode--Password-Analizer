@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Analizador de Contraseñas</title>
-  <link rel="stylesheet" href="/static/style.css"
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <header>
     <img src="/logo.png" alt="Logo de 'Byte Code'">
@@ -35,6 +35,23 @@
             <li>{% if v %}Cumple:{% else %}No cumple:{% endif %} {{ k }}</li>
           {% endfor %}
         </ul>
+      </div>
+    {% endif %}
+    
+    {% if recomendaciones or contraseña_sugerida %}
+      <div style="margin-top:12px; padding:12px; border-radius:6px; background:#f0f9ff; border:1px solid #bae6fd;">
+        <strong>Recomendaciones para una contraseña más segura:</strong>
+        {% if recomendaciones %}
+          <ul style="margin:8px 0 0 20px;">
+            {% for rec in recomendaciones %}
+              <li>{{ rec }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if contraseña_sugerida %}
+          <p style="margin-top:8px;"><strong>Contraseña sugerida (generada aleatoriamente):</strong> <code style="background:#e0f2fe; padding:4px; border-radius:4px;">{{ contraseña_sugerida }}</code></p>
+          <p style="font-size:12px; color:#64748b;">Esta es un ejemplo seguro. Úsala como inspiración, pero genera la tuya propia para mayor seguridad.</p>
+        {% endif %}
       </div>
     {% endif %}
 
