@@ -1,0 +1,60 @@
+# Analizador de Contraseñas Seguras -- Byte Code
+
+#### Video Demo: https://www.youtube.com/watch?v=...
+
+#### Descripción:
+
+Este proyecto consiste en una aplicación web creada con Flask, que nos posibilita como usuarios evaluar la solidez de nuestras contraseñas. Examinamos los estándares de seguridad (números, caracteres especiales, longitud y mayúsculas) para determinar un nivel y una puntuación de seguridad. Asimismo, contrasta la contraseña con una base de datos local de contraseñas comunes y débiles, ofrece sugerencias personalizadas en función de lo que falta y propone contraseñas aleatorias y seguras.
+
+Mi aplicación tiene un `feedback` en tiempo real con JavaScript, la cual comprueba criterios mientras el usuario escribe, sin requerir que se envíe el formulario.  El propósito de su diseño es educar en ciberseguridad, tratando un problema verdadero: la utilización por parte de muchas personas de contraseñas frágiles que pueden quedar expuestas en brechas de datos.
+
+**Estructura del proyecto:**
+
+Para mantener el código modular y ordenado, el proyecto sigue una estructura que se inspira en el patrón MVC (Model-View-Controller).  El **Modelo** contiene la lógica de datos y de consultas a la base de datos SQLite (denominada `contraseñas_debiles.db`), gestionando el almacenamiento y la comprobación de contraseñas débiles.  Los templates de HTML (index.html) y los estilos CSS (style.css) representan la **Vista**, que genera de manera dinámica la interfaz del usuario.  El **Controlador** se encuentra en `app.py`, donde las rutas de Flask manejan las peticiones del usuario, llevan a cabo la lógica empresarial (por ejemplo, el análisis de contraseñas) y coordinan la interacción entre la vista y el modelo, garantizando que haya una clara división de responsabilidades para mejorar la escalabilidad y el mantenimiento.
+```
+ByteCode -- Password Analyzer/
+├── static/
+│   ├── style.css          # Estilos CSS con gradientes, animaciones y responsive design
+│   ├── logo.png           # Logo de la app (1536x1024, redimensionado en CSS)
+├── templates/
+│   └── index.html         # Template HTML con Jinja, header/footer, y JavaScript para feedback en tiempo real
+├── app.py                 # Archivo principal de Flask con lógica de backend, DB y funciones
+├── contraseñas_debiles.db # Base de datos SQLite con contraseñas débiles comunes
+├── requirements.txt       # Dependencias (Flask, pytest)
+├── test_app.py            # Tests unitarios con pytest
+└── README.md              # Este archivo de documentación
+```
+**Características principales:**
+- Análisis de fortaleza con puntuación (0-100) basada en criterios NIST-like.
+- Verificación contra DB de contraseñas débiles (SQLite).
+- Recomendaciones textuales y generación de contraseñas seguras.
+- Interfaz responsive con CSS moderno (gradientes, animaciones, mobile-friendly).
+- Tests unitarios con pytest para asegurar calidad.
+
+**Archivos clave:**
+- `app.py`: Backend desarrollado en Flask.  Incluye funciones para sugerencias, verificación de seguridad, comparación con la base de datos y creación de contraseñas.  Administra rutas GET/POST, mensajes emergentes para errores y un contador de análisis global.  Emplea SQL para un manejo de errores y consultas eficaces.  Analicemos las funciones de nuestra aplicación:
+    - **⚙️verificar_seguridad(password)**: Analiza cuán fuerte es una contraseña determinada.  Comprueba criterios como la presencia de caracteres especiales, números, mayúsculas y minúsculas, así como la longitud mínima.  Calcula una calificación (0-100) que se basa en puntos base, bonificaciones por longitud adicional y diversidad de caracteres.  Devuelve el nivel de seguridad (que puede ser "Débil", "Aceptable", "Segura" o "Muy segura"), un conjunto de criterios cumplidos y la calificación.
+    - **⚙️esta_expuesta_en_db(password)**: Consultamos a nuestra base de datos SQLite (`contraseñas_debiles.db`) con el propósito de comprobar si la contraseña se encuentra en el listado de contraseñas débiles habituales.  Utiliza una consulta SQL eficaz con un límite para mejorar el rendimiento.  Si está expuesta, devuelve True; si no lo está, devuelve False; y gestiona errores de la base de datos con mensajes flash.
+    - **⚙️generar_contraseña_segura(longitud=20)**: Produce una contraseña segura y aleatoria que satisfaga cada uno de los requisitos de fortaleza.  Para garantizar el cumplimiento, emplea un bucle y un conjunto de caracteres válidos.  Parámetro opcional para la longitud; devuelve la contraseña generada en forma de cadena.
+    - **⚙️obtener_recomendaciones(criterios)**: Elabora una lista de sugerencias textuales para optimizar la contraseña (por ejemplo: "Agrega por lo menos una letra mayúscula") basándose en el diccionario de criterios no cumplidos.  Devuelve una lista de cadenas que contiene sugerencias personalizadas.
+    - **⚙️index()**: Función de ruta principal (decorada con @app.route("/", methods=["GET", "POST"])). Maneja requests GET (muestra la página inicial) y POST (procesa la contraseña enviada). Llama a las funciones anteriores, actualiza un contador global de análisis, y pasa datos al template `index.html` para renderizar resultados dinámicos.
+- `index.html`: Template Jinja2 con estructura HTML5. Incluye header/footer, formulario, secciones dinámicas para resultados/recomendaciones, y JavaScript para feedback en tiempo real (escucha eventos de input y actualiza criterios con regex).
+- `style.css`: CSS con variables para colores, gradientes, sombras, animaciones (fade-in, hover), y responsive design (media queries para mobile).
+- `test_app.py`: Tests unitarios con pytest. Cubre funciones clave con casos edge (contraseñas vacías, fuertes, débiles) y fixtures para DB temporal.
+- `requirements.txt`: Dependencias (Flask, pytest).
+- `contraseñas_debiles.db`: Base de datos SQLite con tabla `contraseñasDebiles` (id, Contraseña). Contiene ~50 entradas de contraseñas comunes (fuente: listas públicas).
+
+**Decisiones de diseño:**
+- Opté por Flask en CS50 debido a su sencillez, sin requerir frameworks pesados.  Para escalar, utilicé SQL en vez de archivos planos.  Para garantizar la seguridad, no almaceno las contraseñas de los usuarios; únicamente las manejo en la memoria.  El feedback en tiempo real emplea JavaScript puro para eludir solicitudes innecesarias.  El sistema de puntuación se fundamenta en un sistema ponderado (criterios básicos más bonificación por longitud/variedad) que tiene su origen en estándares de seguridad, pero que para el proyecto ha sido simplificado.
+ - Me enfoqué en la educación local, así que no incorporé APIs externas (como Have I Been Pwned) para mantenerlo sin conexión y gratuito.  Los tests garantizan robustez sin que la base de datos real se vea afectada.
+
+**Cómo ejecutar:**
+1. Clona el repositorio con: `git clone https://github.com/helbertenoch/ByteCode--Password-Analizer.git`
+2. Ubicate en la carpeta ByteCode--Password-Analizer con `cd ByteCode--Password-Analizer`
+3. Instala dependencias: `pip install -r requirements.txt`.
+4. Ejecuta la app: `python app.py`.
+5. Ve a `http://127.0.0.1:5000/` y analiza contraseñas.
+6. Para tests: `pytest test_app.py`.
+
+**Impacto y futuro:**
+Este proyecto fomenta prácticas seguras en línea, lo que puede disminuir los riesgos de brechas. Para ampliar, se podría incluir el inicio de sesión con Flask-Login, la integración con APIs reales o estadísticas permanentes en la base de datos. El código diseñado es modular y se puede extender.
