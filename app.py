@@ -5,7 +5,12 @@ import string
 
 app = Flask(__name__)
 
+## Función para verificar_seguridad de la contraseña.
 def verificar_seguridad(password):
+    
+    if not password:  # Manejo de un error básico.
+        return "Débil", {}, 0
+    
     criterios = {
         "longitud >= 8": len(password) >= 8,
         "mayúscula": any(c.isupper() for c in password),
@@ -31,6 +36,7 @@ def verificar_seguridad(password):
 
     return nivel, criterios, puntuacion
 
+## Función para verificar si la contraseña esta en nuestra base de datos de contraseñas muy debiles.
 def esta_expuesta_en_db(password):
     conexion = sqlite3.connect("contraseñas_debiles.db")
     cursor = conexion.cursor()
@@ -39,7 +45,8 @@ def esta_expuesta_en_db(password):
     conexion.close()
     return found
 
-def generar_contraseña_segura(longitud=12):
+## Generamos una contraseña de ejemplo para el usuario
+def generar_contraseña_segura(longitud=20):
     caracteres = string.ascii_letters + string.digits + "!@#$%^&*()-_=+[{]}\\|;:'\",<.>/?`~"
     
     contraseña = ''.join(random.choice(caracteres) for _ in range(longitud))
@@ -54,6 +61,7 @@ def generar_contraseña_segura(longitud=12):
     
     return contraseña
 
+## Obtenemos recomendaciones para la contraseña del usuario.
 def obtener_recomendaciones(criterios):
     recomendaciones = []
     if not criterios["longitud >= 8"]:
@@ -68,8 +76,12 @@ def obtener_recomendaciones(criterios):
         recomendaciones.append("Incluye al menos un carácter especial (ej. !@#$%^&*).")
     return recomendaciones
 
+analisis_count = 0
+
+## Función para la pagina HTML "index"
 @app.route("/", methods=["GET", "POST"])
 def index():
+    global analisis_count
     resultado = None
     criterios = {}
     puntuacion = 0
@@ -78,10 +90,11 @@ def index():
     contraseña_sugerida = None 
 
     if request.method == "POST":
+        analisis_count += 1
         password = request.form.get("password", "")
         resultado, criterios, puntuacion = verificar_seguridad(password)
         expuesta = esta_expuesta_en_db(password)
-       
+    
         if expuesta:
             mensaje_exposicion = "Tu contraseña es muy débil, puede estar expuesta."
         else:
@@ -103,7 +116,8 @@ def index():
         criterios=criterios,
         mensaje_exposicion=mensaje_exposicion,
         recomendaciones=recomendaciones,
-        contraseña_sugerida=contraseña_sugerida
+        contraseña_sugerida=contraseña_sugerida,
+        analisis_count = analisis_count
     )
 
 if __name__ == "__main__":

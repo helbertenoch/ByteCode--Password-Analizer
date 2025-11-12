@@ -2,62 +2,110 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Analizador de Contraseñas</title>
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
 </head>
-<header>
-    <img src="/logo.png" alt="Logo de 'Byte Code'">
-    <h1>Byte Code - Analizador de Contraseñas</h1>
-</header>
 <body>
-  <div class="card">
-    <h2> Analizador de Contraseñas</h2>
+  <header class="header">
+    <div class="header-content">
+      <img src="/static/logo.png" alt="Logo de 'Byte Code'" class="logo">
+      <h1>Byte Code - Analizador de Contraseñas</h1>
+    </div>
+  </header>
 
-    <form method="POST" autocomplete="off">
-      <input type="password" name="password" placeholder="Escribe tu contraseña" required>
-      <button type="submit">Analizar</button>
-    </form>
-
-    {% if mensaje_exposicion %}
-      <div class="resultado">
-        <strong>Resultado:</strong> {{ mensaje_exposicion }}
-        {% if mostrar_masked %}
-          <div style="margin-top:8px;color:#7b1fa2;">(contraseña analizada: {{ masked }})</div>
+  <main class="main-content">
+    <div class="card">
+      <h2>Analizador de Contraseñas</h2>
+      
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="resultado">
+            {{ messages[0] }}
+          </div>
         {% endif %}
-      </div>
-    {% endif %}
+      {% endwith %}
 
-    {% if criterios %}
-      <div style="margin-top:12px;">
-        <strong>Criterios analizados:</strong>
-        <ul>
-          {% for k, v in criterios.items() %}
-            <li>{% if v %}Cumple:{% else %}No cumple:{% endif %} {{ k }}</li>
-          {% endfor %}
-        </ul>
+      <form method="POST" autocomplete="off" class="form">
+        <label for="password">Ingresa tu contraseña:</label>
+        <input type="password" id="password" name="password" placeholder="Escribe tu contraseña" required>
+        <button type="submit" class="btn">Analizar</button>
+      </form>
+
+      <div id="live-feedback" class="criterios" style="display: none;">
+        <strong>Criterios en tiempo real:</strong>
+        <ul id="criteria-list"></ul>
       </div>
-    {% endif %}
-    
-    {% if recomendaciones or contraseña_sugerida %}
-      <div style="margin-top:12px; padding:12px; border-radius:6px; background:#f0f9ff; border:1px solid #bae6fd;">
-        <strong>Recomendaciones para una contraseña más segura:</strong>
-        {% if recomendaciones %}
-          <ul style="margin:8px 0 0 20px;">
-            {% for rec in recomendaciones %}
-              <li>{{ rec }}</li>
+
+      {% if mensaje_exposicion %}
+        <div class="resultado">
+          <strong>Resultado:</strong> {{ mensaje_exposicion }}
+        </div>
+      {% endif %}
+
+      {% if criterios %}
+        <div class="criterios">
+          <strong>Criterios analizados:</strong>
+          <ul>
+            {% for k, v in criterios.items() %}
+              <li class="{% if v %}cumple{% else %}no-cumple{% endif %}">{% if v %}Cumple:{% else %}No cumple:{% endif %} {{ k }}</li>
             {% endfor %}
           </ul>
-        {% endif %}
-        {% if contraseña_sugerida %}
-          <p style="margin-top:8px;"><strong>Contraseña sugerida (generada aleatoriamente):</strong> <code style="background:#e0f2fe; padding:4px; border-radius:4px;">{{ contraseña_sugerida }}</code></p>
-          <p style="font-size:12px; color:#64748b;">Esta es un ejemplo seguro. Úsala como inspiración, pero genera la tuya propia para mayor seguridad.</p>
-        {% endif %}
-      </div>
-    {% endif %}
+        </div>
+      {% endif %}
 
-    <p style="margin-top:12px; font-size:12px; color:#475569;">
-      Nota: Esta herramienta NO guarda tu contraseña. Solo la compara en memoria con una base de datos de contraseñas débiles.
-    </p>
-  </div>
+      {% if recomendaciones or contraseña_sugerida %}
+        <div class="recomendaciones">
+          <strong>Recomendaciones para una contraseña más segura:</strong>
+          {% if recomendaciones %}
+            <ul>
+              {% for rec in recomendaciones %}
+                <li>{{ rec }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if contraseña_sugerida %}
+            <p><strong>Contraseña sugerida (generada aleatoriamente):</strong> <code>{{ contraseña_sugerida }}</code></p>
+            <p class="nota">Esta es un ejemplo seguro. Úsala como inspiración, pero genera la tuya propia para mayor seguridad.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <p class="nota">
+        Nota: Esta pagina web NO guarda tu contraseña. Solo la compara en memoria con una base de datos de contraseñas débiles.
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; 2025 Byte Code. Todos los derechos reservados. | Análisis realizados: {{ analisis_count or 0 }}</p>
+      <p><a href="https://github.com/helbertenoch" target="_blank">Visita mi GitHub</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // JavaScript para feedback en tiempo real
+    const passwordInput = document.getElementById('password');
+    const feedbackDiv = document.getElementById('live-feedback');
+    const criteriaList = document.getElementById('criteria-list');
+
+    passwordInput.addEventListener('input', function() {
+      const pwd = passwordInput.value;
+      if (pwd.length > 0) {
+        feedbackDiv.style.display = 'block';
+        criteriaList.innerHTML = `
+          <li class="${pwd.length >= 8 ? 'cumple' : 'no-cumple'}">Longitud >= 8: ${pwd.length >= 8 ? 'Sí' : 'No'}</li>
+          <li class="${/[A-Z]/.test(pwd) ? 'cumple' : 'no-cumple'}">Mayúscula: ${/[A-Z]/.test(pwd) ? 'Sí' : 'No'}</li>
+          <li class="${/[a-z]/.test(pwd) ? 'cumple' : 'no-cumple'}">Minúscula: ${/[a-z]/.test(pwd) ? 'Sí' : 'No'}</li>
+          <li class="${/\d/.test(pwd) ? 'cumple' : 'no-cumple'}">Número: ${/\d/.test(pwd) ? 'Sí' : 'No'}</li>
+          <li class="${/[!@#$%^&*()\-_=+[\]{}\\|;:'",<.>/?`~]/.test(pwd) ? 'cumple' : 'no-cumple'}">Carácter especial: ${/[!@#$%^&*()\-_=+[\]{}\\|;:'",<.>/?`~]/.test(pwd) ? 'Sí' : 'No'}</li>
+        `;
+      } else {
+        feedbackDiv.style.display = 'none';
+      }
+    });
+  </script>
 </body>
 </html>
